@@ -55,19 +55,20 @@ public class SecurityConfig {
             .cors(Customizer.withDefaults())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-    .requestMatchers(HttpMethod.POST, "/login").permitAll()
-    .requestMatchers(
-        "/v3/api-docs/**",
-        "/swagger-ui/**",
-        "/swagger-ui.html"
-    ).permitAll()
-    .requestMatchers(HttpMethod.GET, "/api/cars/**").authenticated()
-    .requestMatchers(HttpMethod.POST, "/api/cars/**").hasRole("ADMIN")
-    .requestMatchers(HttpMethod.PUT, "/api/cars/**").hasRole("ADMIN")
-    .requestMatchers(HttpMethod.PATCH, "/api/cars/**").hasRole("ADMIN")
-    .requestMatchers(HttpMethod.DELETE, "/api/cars/**").hasRole("ADMIN")
-    .anyRequest().authenticated()
-)
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/login").permitAll()
+                .requestMatchers(
+                    "/v3/api-docs/**",
+                    "/swagger-ui/**",
+                    "/swagger-ui.html"
+                ).permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/cars/**").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/cars/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/cars/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/cars/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/cars/**").hasRole("ADMIN")
+                .anyRequest().authenticated()
+            )
             .exceptionHandling(exception -> exception.authenticationEntryPoint(exceptionHandler))
             .addFilterBefore(authenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
@@ -78,9 +79,13 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("http://localhost:5173"));
+        config.setAllowedOrigins(List.of(
+            "http://localhost:5173",
+            "https://lab15-front-9ju2.onrender.com"
+        ));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
+        config.setExposedHeaders(List.of("Authorization"));
         config.setAllowCredentials(true);
 
         source.registerCorsConfiguration("/**", config);
